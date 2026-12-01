@@ -45,10 +45,10 @@ No daemons, cron jobs or persistent volume content.
 
 Unlike the other apps it has no Forge `site.conf` include, so the vhost carries what that file would
 provide: TLS 1.2/1.3 only with the same ciphers and `dhparams.pem`, `X-Frame-Options`, `X-Content-Type-Options`
-and `Referrer-Policy` headers (repeated inside the locations that set their own `Cache-Control`, because
-`add_header` in a location replaces inherited ones). Dotfiles are already dropped by the shared
-`snippets/bot-mitigation.conf` (a second `location` for them would fail `nginx -t` as a duplicate). HSTS is
-deliberately not set.
+and `Referrer-Policy` headers. Locations that set their own `Cache-Control` inherit them through
+`add_header_inherit merge`, set droplet-wide in `~/Code/util/infra/nginx/conf.d/security-headers.conf`. Dotfiles are already dropped by the shared
+`snippets/bot-mitigation.conf` (a second `location` for them would fail `nginx -t` as a duplicate). HSTS comes
+from the same shared `security-headers.conf`.
 
 `forge-conf/` holds what Forge generated for this site:
 

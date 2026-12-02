@@ -16,3 +16,6 @@ minimumReleaseAge: 4320
 # 2026-11-29. Safe to remove after 2026-12-02.
 minimumReleaseAgeExclude:
   - cross-spawn@7.1.2
+  # flatted 3.5.0: security fix (GHSA-2pmx-fqfh-7m9p), published 2026-11-30. Safe to
+  # remove after 2026-12-03.
+  - flatted@3.5.0

@@ -12,3 +12,12 @@ minimumReleaseAge: 4320
 # patches you've manually verified): add the package name here.
 # minimumReleaseAgeExclude:
 #   - some-package
+# domutils 4.1.0: security fix (CVE-2026-145158, -145164 to -145168), published
+# 2026-12-03. Safe to remove after 2026-12-06 11:53 UTC.
+minimumReleaseAgeExclude:
+  - domutils@4.1.0
+
+# css-select (via svgo) still asks for domutils ^3, which has no patched release.
+# Remove once svgo pulls in domutils >=4.1.0.
+overrides:
+  domutils: '^4.1.0'

@@ -22,7 +22,7 @@ No daemons, cron jobs or persistent volume content.
 |---|---|---|
 | `forge_deploy.sh` | The deploy script — identical to the one in Forge's *Deploy Script* box | Keep the two in step by hand (it isn't on the server, so `snapshot.sh` can't check it) |
 | `nginx.conf` | The vhost (`/etc/nginx/sites-available/darkroom.jerome-arfouche.ca`) | By hand; `./snapshot.sh` flags drift |
-| `forge-conf/` | Forge-generated includes, read-only reference (see below) | Refreshed by `./snapshot.sh` — except `before/ssl_redirect.conf` (hand-edited to `include snippets/http-redirect.conf`) and `before/redirect.conf` (hand-edited to the certbot certificate paths), which are `check` files: Forge may regenerate them, re-apply if `./snapshot.sh` shows DRIFT |
+| `forge-conf/` | The two `before/` includes the vhost loads, inherited from Forge (the site was removed from Forge on 2026-12-06) and now maintained by hand (see below) | By hand; `./snapshot.sh` flags drift (`before/ssl_redirect.conf` includes `snippets/http-redirect.conf`; `before/redirect.conf` uses the certbot certificate) |
 | `env.example` | Names of the variables in the server-side `.env` | — |
 | `manifest`, `snapshot.sh` | What to compare with the server, and the script | `./snapshot.sh` |
 
@@ -53,11 +53,10 @@ and `Referrer-Policy` headers. Locations that set their own `Cache-Control` inhe
 `snippets/bot-mitigation.conf` (a second `location` for them would fail `nginx -t` as a duplicate). HSTS comes
 from the same shared `security-headers.conf`.
 
-`forge-conf/` holds what Forge generated for this site:
+`forge-conf/` holds the two includes the vhost loads at the top:
 
-- `before/redirect.conf` (`www.darkroom…` → apex, 301) and `before/ssl_redirect.conf` (port 80 → https, 301), included at the top of the vhost.
-- `server/letsencrypt_challenge.conf` — serves ACME challenges from `/home/forge/.letsencrypt`. The vhost has its own copy of this location, so this one is redundant.
-- `server/redirect_rules.conf` — a Forge "redirect" rule sending everything to `https://jerome-arfouche.ca/darkroom` (301). **It is not included by the vhost, so it has no effect today.** If the app is ever moved under the portfolio domain, this is the rule that was prepared for it.
+- `before/redirect.conf` (`www.darkroom…` → apex, 301) and `before/ssl_redirect.conf` (port 80 → https, 301).
+- Forge's `server/letsencrypt_challenge.conf` (redundant: the vhost has its own ACME location) and `server/redirect_rules.conf` (a "redirect everything to `https://jerome-arfouche.ca/darkroom`" rule the vhost never included) are no longer kept.
 
 ## TLS (certbot)
 

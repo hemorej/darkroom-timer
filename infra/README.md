@@ -10,7 +10,7 @@ everything specific to this app. Facts as of 2026-10-23.
 |---|---|
 | Domain | `darkroom.jerome-arfouche.ca` (port 80 → 301 to https) |
 | Stack | Static Vite build served by nginx; no PHP, no Node process, no database |
-| Site root | `/home/forge/darkroom.jerome-arfouche.ca/` is the git checkout itself (no `releases/`, no `current`); nginx serves `dist/` |
+| Site root | `/home/forge/darkroom-timer/current` -> `releases/<id>/` (contents of `dist/`). The old checkout `/home/forge/darkroom.jerome-arfouche.ca/` is unused after the cutover and can be deleted |
 | TLS | Let's Encrypt via Forge, renewed Fri 09:33 (`/root/.letsencrypt-renew/2794764`) |
 | Runs as | `forge` |
 
@@ -28,13 +28,16 @@ No daemons, cron jobs or persistent volume content.
 
 ## Deploy
 
-1. Push to `master` → the `deploy` job in `.github/workflows/ci.yml` (after the checks pass, environment
-   `production`) calls the Forge deploy-trigger URL (secret `FORGE_DEPLOY_URL`).
-2. Forge runs `forge_deploy.sh` **in place** in the checkout: switches the remote to https (the repo is
-   public), `git checkout .`, `git pull origin master`, `pnpm install --frozen-lockfile`, `pnpm run build`.
-   `vite build` rewrites `dist/` while nginx is serving it, so there's a short window of mixed assets;
-   the `no-cache` on `index.html` and 1-year `immutable` on hashed `/assets/` keep it harmless.
-3. Nothing needs reloading (static files).
+1. Push to `master` -> `checks` (lint, build), which uploads `dist/` as the `release` artifact -> the `deploy` job
+   (environment `production`) pipes it over SSH to `forge@<host>` running the forced command `deploy darkroom`
+   (`~/Code/util/infra/deploy/`, key `DEPLOY_SSH_KEY`, host key pinned in `DEPLOY_KNOWN_HOSTS`, host in the
+   variable `DEPLOY_HOST`).
+2. `deploy` unpacks into `/home/forge/darkroom-timer/releases/<timestamp>/`, swaps `current`, runs the local health
+   check and rolls back if it fails. 4 releases are kept. Nothing is built on the server and nothing needs a reload.
+3. Rollback: `ssh` with the same key and the command `rollback`, or redeploy an older commit.
+
+`deploy.conf` is the server's `/etc/deploy/apps/darkroom.conf` (`./snapshot.sh` checks it).
+`forge_deploy.sh` is the old Forge script, kept until Forge is removed.
 
 ## nginx
 

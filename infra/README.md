@@ -20,10 +20,7 @@ No daemons, cron jobs or persistent volume content.
 
 | File | Purpose | Applied how |
 |---|---|---|
-| `forge_deploy.sh` | The deploy script — identical to the one in Forge's *Deploy Script* box | Keep the two in step by hand (it isn't on the server, so `snapshot.sh` can't check it) |
 | `nginx.conf` | The vhost (`/etc/nginx/sites-available/darkroom.jerome-arfouche.ca`) | By hand; `./snapshot.sh` flags drift |
-| `forge-conf/` | The two `before/` includes the vhost loads, inherited from Forge (the site was removed from Forge on 2026-12-06) and now maintained by hand (see below) | By hand; `./snapshot.sh` flags drift (`before/ssl_redirect.conf` includes `snippets/http-redirect.conf`; `before/redirect.conf` uses the certbot certificate) |
-| `env.example` | Names of the variables in the server-side `.env` | — |
 | `manifest`, `snapshot.sh` | What to compare with the server, and the script | `./snapshot.sh` |
 
 ## Deploy
@@ -37,31 +34,24 @@ No daemons, cron jobs or persistent volume content.
 3. Rollback: `ssh` with the same key and the command `rollback`, or redeploy an older commit.
 
 `deploy.conf` is the server's `/etc/deploy/apps/darkroom.conf` (`./snapshot.sh` checks it).
-`forge_deploy.sh` is the old Forge script, kept until Forge is removed.
 
 ## nginx
 
-`nginx.conf` is self-contained apart from the shared `snippets/bot-mitigation.conf` and the
+`nginx.conf` is self-contained (it also holds the `www` → apex redirect and the port 80 → https redirect) apart from the shared `snippets/bot-mitigation.conf` and the
 `darkroom_api` rate-limit zone (commented out), both from `~/Code/util/infra/nginx/`. It serves
-`/home/forge/darkroom.jerome-arfouche.ca/dist`, with `gzip_static`, `expires 1y; immutable` for
+`/home/forge/darkroom-timer/current`, with `gzip_static`, `expires 1y; immutable` for
 `/assets/`, `no-cache` for `index.html`, and an SPA fallback to `/index.html`.
 
-Unlike the other apps it has no Forge `site.conf` include, so the vhost carries what that file would
-provide: TLS 1.2/1.3 only with the same ciphers and `dhparams.pem`, `X-Frame-Options`, `X-Content-Type-Options`
+The vhost carries its own TLS and headers (no includes from Forge): TLS 1.2/1.3 only with the same ciphers and `dhparams.pem`, `X-Frame-Options`, `X-Content-Type-Options`
 and `Referrer-Policy` headers. Locations that set their own `Cache-Control` inherit them through
 `add_header_inherit merge`, set droplet-wide in `~/Code/util/infra/nginx/conf.d/security-headers.conf`. Dotfiles are already dropped by the shared
 `snippets/bot-mitigation.conf` (a second `location` for them would fail `nginx -t` as a duplicate). HSTS comes
 from the same shared `security-headers.conf`.
 
-`forge-conf/` holds the two includes the vhost loads at the top:
-
-- `before/redirect.conf` (`www.darkroom…` → apex, 301) and `before/ssl_redirect.conf` (port 80 → https, 301).
-- Forge's `server/letsencrypt_challenge.conf` (redundant: the vhost has its own ACME location) and `server/redirect_rules.conf` (a "redirect everything to `https://jerome-arfouche.ca/darkroom`" rule the vhost never included) are no longer kept.
-
 ## TLS (certbot)
 
 The certificate covers `darkroom.jerome-arfouche.ca` and `www.darkroom.jerome-arfouche.ca` (the `www` server in
-`forge-conf/before/redirect.conf` uses it too). Certbot renews through the webroot `/home/forge/.letsencrypt`, served
+`nginx.conf` uses it too). Certbot renews through the webroot `/home/forge/.letsencrypt`, served
 by the `^~ /.well-known/acme-challenge/` location (`root`, so tokens live under `.well-known/acme-challenge/`), and
 reloads nginx through a deploy hook. HSTS is on for this host, so a lapsed certificate locks visitors out: watch
 `certbot renew --dry-run` and an SSL-expiry monitor.
@@ -74,12 +64,3 @@ certbot certonly --webroot -w /home/forge/.letsencrypt \
   --deploy-hook 'systemctl reload nginx' -m <email> --agree-tos
 certbot renew --dry-run
 ```
-
-Forge's renewal job for this site (`/etc/cron.d/letsencrypt-renew-2808880`, script `/root/.letsencrypt-renew/2794764`)
-is removed after cutover; it would otherwise rewrite the vhost's certificate paths.
-
-## Leaving Forge — what needs a new owner
-
-- **Deploy trigger** — replace the curl in `ci.yml` with SSH as `forge` running the deploy script and its exit status. The script already needs no sudo and no reload.
-- **vhost includes** — inline the two `before/` redirect files and drop the `# FORGE …` include lines.
-- **Atomic deploys** (optional) — build into a new directory and swap, as the release-based apps do.

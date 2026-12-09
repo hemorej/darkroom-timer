@@ -33,7 +33,7 @@ jobs:
 
       # Fails the build if package.json/pnpm-lock.yaml are out of sync,
       # catching lockfile drift before it reaches the frozen-lockfile
-      # install in the Forge deploy script.
+      # install in the build.
       - name: Install with frozen lockfile
         run: pnpm install --frozen-lockfile
 

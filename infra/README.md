@@ -42,7 +42,7 @@ No daemons, cron jobs or persistent volume content.
 `/home/forge/darkroom-timer/current`, with `gzip_static`, `expires 1y; immutable` for
 `/assets/`, `no-cache` for `index.html`, and an SPA fallback to `/index.html`.
 
-The vhost carries its own TLS and headers (no includes from Forge): TLS 1.2/1.3 only with the same ciphers and `dhparams.pem`, `X-Frame-Options`, `X-Content-Type-Options`
+The vhost carries its own TLS and headers (no includes from Forge): TLS 1.3 only with the same ciphers and `dhparams.pem`, `X-Frame-Options`, `X-Content-Type-Options`
 and `Referrer-Policy` headers. Locations that set their own `Cache-Control` inherit them through
 `add_header_inherit merge`, set droplet-wide in `~/Code/util/infra/nginx/conf.d/security-headers.conf`. Dotfiles are already dropped by the shared
 `snippets/bot-mitigation.conf` (a second `location` for them would fail `nginx -t` as a duplicate). HSTS comes

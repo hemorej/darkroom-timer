@@ -1,5 +1,5 @@
 /* TEAM */
-Your title: Darkroom Timer
+Project: Darkroom Timer
 Site: https://darkroom.jerome-arfouche.ca
 Location: Montreal, Canada
 

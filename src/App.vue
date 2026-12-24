@@ -360,7 +360,9 @@ onUnmounted(() => clearInterval(timerInterval))
           </div>
         </div>
 
-        <div class="footer">made by <a target="_blank" href="https://jerome-arfouche.ca">jerome</a> · for film developers</div>
+        <div class="footer">made by <a target="_blank" href="https://jerome-arfouche.ca">jerome</a> · for film developers ·
+          <a class="coffee-link" target="_blank" rel="noopener" href="https://www.buymeacoffee.com/invisiblecities"><span class="coffee-logo" aria-hidden="true"></span> buy me a coffee!</a>
+        </div>
       </div>
     </div>
 
@@ -827,6 +829,20 @@ onUnmounted(() => clearInterval(timerInterval))
   text-decoration: underline;
   text-decoration-color: var(--line);
   text-underline-offset: 2px;
+}
+
+.footer .coffee-link {
+  white-space: nowrap;
+}
+
+/* Masked so the logo takes the theme's red. */
+.coffee-logo {
+  display: inline-block;
+  width: 0.83em;
+  height: 1.2em;
+  vertical-align: -0.2em;
+  background: var(--accent);
+  mask: url("/bmc-logo.svg") center / contain no-repeat;
 }
 
 /* ---- Modal ---- */

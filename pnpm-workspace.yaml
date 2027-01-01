@@ -10,11 +10,14 @@ allowBuilds:
 minimumReleaseAge: 4320
 # Exceptions for packages where we need to react fast (e.g. security
 # patches you've manually verified): add the package name here.
+minimumReleaseAgeExclude:
+  - 'minimatch@11.0.33' # GHSA-58cg-cf7x-xrp8; provenance-attested (GitHub Actions); remove after 2027-01-03
+  - '@isaacs/nonrecursive-glob-match@1.1.15' # needed by minimatch 11.0.33; provenance-attested (GitHub Actions); remove after 2027-01-03
 
 # css-select (via svgo) still asks for domutils ^3, which has no patched release.
 # Remove once svgo pulls in domutils >=4.1.0.
 
 overrides:
-  # GHSA-x3pc-7mcg-p4r2: fixed in 11.0.14; GHSA-69rp-mmxg-f33g: fixed in 11.0.23; GHSA-p9q2-3w37-w9wr: fixed in 11.0.25. Remove once parents resolve >=11.0.25 on their own.
-  minimatch: '11.0.25'
+  # GHSA-x3pc-7mcg-p4r2: fixed in 11.0.14; GHSA-69rp-mmxg-f33g: fixed in 11.0.23; GHSA-p9q2-3w37-w9wr: fixed in 11.0.25; GHSA-58cg-cf7x-xrp8: fixed in 11.0.33. Remove once parents resolve >=11.0.33 on their own.
+  minimatch: '11.0.33'
   domutils: '^4.1.0'
